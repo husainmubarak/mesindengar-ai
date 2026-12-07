@@ -6,6 +6,9 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset
 
+DB_FLOOR = -80.0
+DB_CEILING = 0.0
+
 
 class LogMelDataset(Dataset):
 
@@ -45,8 +48,17 @@ class LogMelDataset(Dataset):
                 f"Invalid feature shape: {features.shape}"
             )
 
-        if features.dtype != np.float32:
-            features = features.astype(np.float32)
+        # Normalisasi fitur dari rentang [-80, 0] ke [0, 1]
+        features = (
+            (features - DB_FLOOR)
+            / (DB_CEILING - DB_FLOOR)
+        )
+
+        # Membatasi nilai agar tetap berada dalam rentang [0, 1]
+        features = np.clip(features, 0.0, 1.0)
+
+        # Memastikan tipe data float32
+        features = features.astype(np.float32, copy=False)
 
         # Mengubah NumPy Array menjadi PyTorch Tensor
         tensor = torch.from_numpy(features)
