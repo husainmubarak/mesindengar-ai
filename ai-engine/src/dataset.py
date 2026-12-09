@@ -72,7 +72,7 @@ class LogMelDataset(Dataset):
 
             label = 1 if row["label"] == "anomaly" else 0
 
-            return torch.tensor, label, row["filename"]
+            return tensor, label, row["filename"]
 
         # Jika training, cukup kembalikan tensor
         return tensor
