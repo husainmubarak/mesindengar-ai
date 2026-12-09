@@ -12,8 +12,9 @@ DB_CEILING = 0.0
 
 class LogMelDataset(Dataset):
 
-    def __init__(self, manifest_path, base_dir):
+    def __init__(self, manifest_path, base_dir, return_metadata=False):
         self.base_dir = Path(base_dir)
+        self.return_metadata = return_metadata
 
         # Membaca manifest CSV
         with open(
@@ -66,4 +67,12 @@ class LogMelDataset(Dataset):
         # Menambahkan dimensi channel
         tensor = tensor.unsqueeze(0)
 
+        # Jika evaluasi, sertakan label dan nama file
+        if self.return_metadata:
+
+            label = 1 if row["label"] == "anomaly" else 0
+
+            return torch.tensor, label, row["filename"]
+
+        # Jika training, cukup kembalikan tensor
         return tensor
